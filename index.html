@@ -100,7 +100,20 @@ var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { retu
 var G = null, pw = '', photos = [], tracks = [], cache = {}, cur = 0, li = 0, sx = 0;
 var audio = new Audio();
 var SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
-var thumb = function (id, w) { return 'https://lh3.googleusercontent.com/d/' + id + '=w' + w; };
+var thumb = function (id, w, variant) {
+  if (variant === 1) return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + w;
+  if (variant === 2) return 'https://lh3.googleusercontent.com/d/' + id + '=w' + w;
+  return 'https://drive.google.com/uc?export=view&id=' + id;
+};
+function photoFallback(im, id, w) {
+  var v = +(im.dataset.variant || 0) + 1;
+  im.dataset.variant = v;
+  if (v > 2) {
+    im.style.display = 'none';
+    return;
+  }
+  im.src = thumb(id, w, v);
+}
 
 /* ---------- accesso ---------- */
 function enter() {
@@ -124,10 +137,13 @@ function build() {
   $('gmsg').textContent = G.message || 'Benvenuti nella galleria dedicata alla vostra serata speciale. Sentitevi liberi di sfogliare e scaricare i ricordi. Per stampe professionali, contattatemi.';
   photos = G.photos; tracks = G.tracks;
   $('grid').innerHTML = photos.map(function (p, i) {
-    return '<figure class="card"><img loading="lazy" data-i="' + i + '" src="' + thumb(p.id, 500) + '" alt="' + esc(p.name) + '">' +
+    return '<figure class="card"><img loading="lazy" data-i="' + i + '" data-fallback-id="' + p.id + '" src="' + thumb(p.id, 500) + '" alt="' + esc(p.name) + '">' +
       '<div class="acts"><a href="https://drive.google.com/uc?export=download&id=' + p.id + '" target="_blank" rel="noopener">Scarica foto</a>' +
       '<button data-s="' + i + '">Condividi</button></div></figure>';
   }).join('');
+  Array.prototype.forEach.call($('grid').querySelectorAll('img'), function (im) {
+    im.onerror = function () { photoFallback(im, im.dataset.fallbackId, 500); };
+  });
   if (tracks.length) {
     document.body.classList.add('has-music');
     $('player').style.display = 'flex';
@@ -142,7 +158,12 @@ function lb(n) {
   li = (n + photos.length) % photos.length;
   var my = li, im = $('lbimg');
   im.alt = photos[li].name;
+  im.dataset.variant = '0';
+  im.dataset.fallbackId = photos[li].id;
   im.src = thumb(photos[li].id, 500);
+  im.onerror = function () {
+    if (my === li) photoFallback(im, photos[li].id, 1200);
+  };
   im.style.opacity = '.55';
   var big = new Image();
   big.onload = function () {
@@ -210,8 +231,8 @@ function id3(buf) {
 function setTrack(i) {
   cur = (i + tracks.length) % tracks.length;
   var c = cache[cur];
-  $('title').textContent = (c && c.meta.title) || tracks[cur].name;
-  $('artist').textContent = (c && c.meta.artist) || '';
+  $('title').textContent = tracks[cur].name;
+  $('artist').textContent = '';
   $('cover').style.background = (c && c.meta.cover) ? 'url(' + c.meta.cover + ') center/cover' : '';
   $('prog').style.width = '0';
 }
