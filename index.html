@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Francesco Colomba – Fotografo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1c1d20;--panel:#26272b;--gold:#c9a96a;--text:#ece8df;--muted:#9b978e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:300 15px/1.5 Jost,system-ui,sans-serif}
+body.has-music{padding-bottom:200px}
+h1,.logo{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;color:var(--gold)}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid #ffffff14}
+.logo{font-size:20px;line-height:1;letter-spacing:.04em;color:var(--text)}
+.logo small{display:block;font:300 8px Jost,sans-serif;letter-spacing:.3em;color:var(--gold);margin-top:3px}
+.hero{text-align:center;padding:34px 20px 22px;max-width:560px;margin:auto}
+h1{font-size:34px;line-height:1.1;margin:0 0 12px;letter-spacing:.03em}
+.hero p{margin:0;color:var(--muted)}
+.grid{columns:2;column-gap:12px;max-width:760px;margin:0 auto;padding:0 14px 24px}
+.card{break-inside:avoid;margin:0 0 12px;background:var(--panel);border-radius:6px;padding:8px 8px 6px}
+.card img{display:block;width:100%;height:auto;border-radius:3px;cursor:zoom-in;background:#141518;min-height:120px}
+.acts{display:flex;justify-content:flex-end;gap:16px;padding:8px 4px 2px;font-size:12px}
+.acts a,.acts button{color:var(--gold);background:none;border:0;font:inherit;padding:0;cursor:pointer;text-decoration:none}
+@media (min-width:700px){.grid{columns:3}}
+#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+#gate input,#gate button{font:inherit;padding:12px 16px;border-radius:4px;border:1px solid var(--gold);background:transparent;color:var(--text);text-align:center}
+#gate button{background:var(--gold);color:#1c1d20;cursor:pointer}
+#err{color:#d98a7a;min-height:20px;font-size:13px}
+#hint{position:fixed;left:50%;bottom:calc(184px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;background:var(--gold);color:#1c1d20;padding:10px 16px;border-radius:20px;font-size:13px;display:none;text-align:center;width:max-content;max-width:calc(100% - 32px)}
+#hint b{display:block;font-size:18px;line-height:1;animation:bob 1s infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+#player{position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:10;background:#141518f2;backdrop-filter:blur(10px);border:1px solid #ffffff1a;border-radius:16px;padding:10px 14px;display:none;align-items:center;gap:14px}
+.vinyl{flex:none;width:68px;height:68px;border-radius:50%;position:relative;background:repeating-radial-gradient(circle,#0c0c0e 0 2px,#1d1d21 2px 4px);box-shadow:0 2px 10px #0008;animation:spin 3.2s linear infinite;animation-play-state:paused}
+.vinyl.on{animation-play-state:running}
+.vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#fff0,#ffffff1c,#fff0 25%,#fff0 50%,#ffffff1c 75%,#fff0)}
+.cover{position:absolute;inset:22px;border-radius:50%;z-index:1;background:linear-gradient(135deg,#c9a96a,#7a4d3a) center/cover}
+.cover::after{content:"";position:absolute;inset:calc(50% - 3px);border-radius:50%;background:#141518}
+@keyframes spin{to{transform:rotate(360deg)}}
+.info{flex:1;min-width:0}
+.t{font:600 17px "Cormorant Garamond",Georgia,serif;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a{font-size:12px;color:var(--muted);min-height:18px}
+.bar{height:3px;background:#ffffff22;border-radius:2px;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:2px}
+.ctl{display:flex;gap:6px}
+.ctl button{width:40px;height:40px;border-radius:50%;border:1px solid #ffffff30;background:transparent;color:var(--text);font-size:14px;cursor:pointer}
+.ctl .play{background:var(--gold);color:#1c1d20;border-color:var(--gold)}
+#lb{position:fixed;inset:0;z-index:40;background:#0b0b0df5;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+#lb[hidden]{display:none}
+#lbimg{max-width:96vw;max-height:84vh;object-fit:contain;border-radius:3px}
+#lb button{position:absolute;background:#ffffff14;border:0;color:var(--text);border-radius:50%;width:44px;height:44px;font-size:22px;cursor:pointer}
+#lbx{top:calc(14px + env(safe-area-inset-top,0px));right:14px}
+#lbp{left:12px;top:50%}
+#lbnx{right:12px;top:50%}
+#lbc{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:13px;color:var(--muted)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.vinyl,#hint b{animation:none}}
+</style>
+</head>
+<body>
+<div id="gate">
+  <div class="logo">FRANCESCO<br>COLOMBA<small>FOTOGRAFO</small></div>
+  <p>Inserisci la password che ti ho inviato<br>per aprire la tua galleria.</p>
+  <input id="pw" type="text" placeholder="Password" autocomplete="off" autocapitalize="off">
+  <button id="go">Apri la galleria</button>
+  <div id="err"></div>
+</div>
+
+<header><div class="logo">FRANCESCO<br>COLOMBA<small>FOTOGRAFO</small></div></header>
+<section class="hero"><h1 id="gtitle"></h1><p id="gmsg"></p></section>
+<main class="grid" id="grid"></main>
+
+<div id="lb" hidden>
+  <button id="lbx" aria-label="Chiudi">✕</button>
+  <button id="lbp" aria-label="Foto precedente">‹</button>
+  <img id="lbimg" alt="">
+  <button id="lbnx" aria-label="Foto successiva">›</button>
+  <div id="lbc"></div>
+</div>
+
+<div id="hint"><b>↓</b>Ascolta i brani consigliati mentre guardi la galleria</div>
+
+<footer id="player">
+  <div class="vinyl" id="vinyl"><div class="cover" id="cover"></div></div>
+  <div class="info"><div class="t" id="title"></div><div class="a" id="artist"></div><div class="bar"><i id="prog"></i></div></div>
+  <div class="ctl">
+    <button id="prev" aria-label="Brano precedente">◀◀</button>
+    <button id="play" class="play" aria-label="Riproduci">▶</button>
+    <button id="next" aria-label="Brano successivo">▶▶</button>
+  </div>
+</footer>
+
+<script>
+// Incolla qui l'indirizzo che ti dà Google dopo "Distribuisci come app web".
+var API = 'INCOLLA_QUI_URL_APPS_SCRIPT';
+
+var $ = function (id) { return document.getElementById(id); };
+var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+var G = null, pw = '', photos = [], tracks = [], cache = {}, cur = 0, li = 0, sx = 0;
+var audio = new Audio();
+var SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+var thumb = function (id, w) { return 'https://lh3.googleusercontent.com/d/' + id + '=w' + w; };
+
+/* ---------- accesso ---------- */
+function enter() {
+  var p = $('pw').value.trim();
+  if (!p) return;
+  $('err').textContent = 'Controllo…';
+  fetch(API + '?pw=' + encodeURIComponent(p))
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d.error === 'password') { $('err').textContent = 'Password non corretta. Controlla il messaggio che hai ricevuto.'; return; }
+      if (d.error) { $('err').textContent = 'Qualcosa non va. Riprova tra poco.'; return; }
+      G = d; pw = p; build();
+    })
+    .catch(function () { $('err').textContent = 'Connessione non riuscita. Riprova.'; });
+}
+
+function build() {
+  $('gate').style.display = 'none';
+  document.title = G.title;
+  $('gtitle').textContent = G.title;
+  $('gmsg').textContent = G.message || 'Benvenuti nella galleria dedicata alla vostra serata speciale. Sentitevi liberi di sfogliare e scaricare i ricordi. Per stampe professionali, contattatemi.';
+  photos = G.photos; tracks = G.tracks;
+  $('grid').innerHTML = photos.map(function (p, i) {
+    return '<figure class="card"><img loading="lazy" data-i="' + i + '" src="' + thumb(p.id, 500) + '" alt="' + esc(p.name) + '">' +
+      '<div class="acts"><a href="https://drive.google.com/uc?export=download&id=' + p.id + '" target="_blank" rel="noopener">Scarica foto</a>' +
+      '<button data-s="' + i + '">Condividi</button></div></figure>';
+  }).join('');
+  if (tracks.length) {
+    document.body.classList.add('has-music');
+    $('player').style.display = 'flex';
+    setTrack(0);
+    $('hint').style.display = 'block';
+    setTimeout(function () { $('hint').style.display = 'none'; }, 6000);
+  }
+}
+
+/* ---------- foto a tutto schermo ---------- */
+function lb(n) {
+  li = (n + photos.length) % photos.length;
+  var my = li, im = $('lbimg');
+  im.alt = photos[li].name;
+  im.src = thumb(photos[li].id, 500);
+  im.style.opacity = '.55';
+  var big = new Image();
+  big.onload = function () {
+    if (my !== li) return;
+    im.src = big.src;
+    im.style.opacity = '1';
+    new Image().src = thumb(photos[(li + 1) % photos.length].id, 1200);
+  };
+  big.onerror = function () { if (my === li) im.style.opacity = '1'; };
+  big.src = thumb(photos[li].id, 1200);
+  $('lbc').textContent = (li + 1) + ' / ' + photos.length;
+}
+$('grid').addEventListener('click', function (e) {
+  var t = e.target;
+  if (t.dataset.i !== undefined) { lb(+t.dataset.i); $('lb').hidden = false; }
+  if (t.dataset.s !== undefined) {
+    var url = 'https://drive.google.com/file/d/' + photos[+t.dataset.s].id + '/view';
+    if (navigator.share) navigator.share({ title: G.title, url: url }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { t.textContent = 'Link copiato'; });
+  }
+});
+$('lbx').onclick = function () { $('lb').hidden = true; };
+$('lbp').onclick = function () { lb(li - 1); };
+$('lbnx').onclick = function () { lb(li + 1); };
+$('lb').ontouchstart = function (e) { sx = e.touches[0].clientX; };
+$('lb').ontouchend = function (e) { var d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 50) lb(li + (d < 0 ? 1 : -1)); };
+document.addEventListener('keydown', function (e) {
+  if ($('lb').hidden) return;
+  if (e.key === 'Escape') $('lb').hidden = true;
+  if (e.key === 'ArrowRight') lb(li + 1);
+  if (e.key === 'ArrowLeft') lb(li - 1);
+});
+
+/* ---------- lettura titolo, artista e copertina dall'mp3 ---------- */
+function decode(d) {
+  var enc = d[0], b = d.subarray(1), label = ['iso-8859-1', 'utf-16le', 'utf-16be', 'utf-8'][enc] || 'utf-8';
+  if (enc === 1 && b[0] === 0xFE && b[1] === 0xFF) label = 'utf-16be';
+  return new TextDecoder(label).decode(b).replace(/\0/g, '').replace(/^\uFEFF/, '').trim();
+}
+function id3(buf) {
+  var u = new Uint8Array(buf), v = new DataView(buf), r = {};
+  if (String.fromCharCode(u[0], u[1], u[2]) !== 'ID3') return r;
+  var ver = u[3], end = 10 + ((u[6] << 21) | (u[7] << 14) | (u[8] << 7) | u[9]), p = 10;
+  while (p + 10 < end) {
+    var id = String.fromCharCode(u[p], u[p + 1], u[p + 2], u[p + 3]);
+    var fs = ver === 4 ? ((u[p + 4] << 21) | (u[p + 5] << 14) | (u[p + 6] << 7) | u[p + 7]) : v.getUint32(p + 4);
+    if (!fs || !/^[A-Z0-9]{4}$/.test(id)) break;
+    var d = u.subarray(p + 10, p + 10 + fs);
+    if (id === 'TIT2') r.title = decode(d);
+    if (id === 'TPE1') r.artist = decode(d);
+    if (id === 'APIC' && !r.cover) {
+      var enc = d[0], i = 1, mime = '';
+      while (d[i]) mime += String.fromCharCode(d[i++]);
+      i += 2;
+      if (enc === 0 || enc === 3) { while (d[i]) i++; i++; }
+      else { while (!(d[i] === 0 && d[i + 1] === 0) && i < d.length) i += 2; i += 2; }
+      r.cover = URL.createObjectURL(new Blob([d.subarray(i)], { type: mime.indexOf('/') > 0 ? mime : 'image/jpeg' }));
+    }
+    p += 10 + fs;
+  }
+  return r;
+}
+
+/* ---------- player ---------- */
+function setTrack(i) {
+  cur = (i + tracks.length) % tracks.length;
+  var c = cache[cur];
+  $('title').textContent = (c && c.meta.title) || tracks[cur].name;
+  $('artist').textContent = (c && c.meta.artist) || '';
+  $('cover').style.background = (c && c.meta.cover) ? 'url(' + c.meta.cover + ') center/cover' : '';
+  $('prog').style.width = '0';
+}
+function ensure(i) {
+  if (cache[i]) return Promise.resolve(cache[i]);
+  return fetch(API + '?action=audio&pw=' + encodeURIComponent(pw) + '&id=' + tracks[i].id)
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d.error) throw new Error(d.error);
+      var bin = atob(d.data), bytes = new Uint8Array(bin.length);
+      for (var k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+      var meta = {};
+      try { meta = id3(bytes.buffer); } catch (e) {}
+      cache[i] = { url: URL.createObjectURL(new Blob([bytes], { type: d.mime || 'audio/mpeg' })), meta: meta };
+      return cache[i];
+    });
+}
+function playCur() {
+  var i = cur;
+  $('artist').textContent = 'Caricamento…';
+  return ensure(i).then(function (c) {
+    if (i !== cur) return;
+    setTrack(i);
+    audio.src = c.url;
+    return audio.play();
+  }).catch(function () { $('artist').textContent = 'Brano non disponibile'; });
+}
+$('play').onclick = function () {
+  if (!audio.paused) { audio.pause(); return; }
+  if (audio.src && audio.src.indexOf('blob:') === 0) { audio.play(); return; }
+  audio.src = SILENT; audio.play().catch(function () {}); // sblocca l'audio su iPhone
+  playCur();
+};
+$('next').onclick = function () { var was = !audio.paused; setTrack(cur + 1); if (was) playCur(); else audio.removeAttribute('src'); };
+$('prev').onclick = function () { var was = !audio.paused; setTrack(cur - 1); if (was) playCur(); else audio.removeAttribute('src'); };
+audio.onplay = function () { $('play').textContent = '❚❚'; $('vinyl').classList.add('on'); };
+audio.onpause = function () { $('play').textContent = '▶'; $('vinyl').classList.remove('on'); };
+audio.ontimeupdate = function () { if (audio.duration) $('prog').style.width = (audio.currentTime / audio.duration * 100) + '%'; };
+audio.onended = function () { setTrack(cur + 1); playCur(); };
+
+$('go').onclick = enter;
+$('pw').onkeydown = function (e) { if (e.key === 'Enter') enter(); };
+// Link con password già inserita: https://tuosito.netlify.app/#password
+if (location.hash.length > 1) { $('pw').value = decodeURIComponent(location.hash.slice(1)); enter(); }
+</script>
+</body>
+</html>
